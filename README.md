@@ -18,7 +18,7 @@ A declarative video composition library for **iOS, macOS, and Android**. Turn fo
 
 Built with SwiftVideo: [run the example editor on iOS or Android](Example/README.md), or [view the exported composition](Documentation/Images/composition.gif).
 
-> This is the unreleased `develop` branch. Stable users should use a release tag. `0.0.2` is the published stable release; development combines preview and extensibility in one PR. See the [release plan](Documentation/ReleasePlan.md).
+> This checkout includes unreleased preview and extensibility APIs. Stable users should select the published `0.0.2` tag. Merging development work does not publish a release. See the [release plan](Documentation/ReleasePlan.md).
 
 ## Why SwiftVideo?
 
@@ -86,7 +86,7 @@ let package = Package(
 
 Then `import SwiftVideo`. For an existing package, merge these dependency entries into its manifest. Android applications also need the Skip setup below.
 
-The latest stable release is [0.0.2](https://github.com/shial4/SwiftVideo/releases/tag/0.0.2), including clip and track speed, inherited filters, ordered audio EQ, and export reliability fixes. Experimental live preview, custom effects and segmentation remain on `develop` and in explicitly selected alpha releases. See the [release plan](Documentation/ReleasePlan.md) for release scope and verification.
+The latest stable release is [0.0.2](https://github.com/shial4/SwiftVideo/releases/tag/0.0.2), including clip and track speed, inherited filters, ordered audio EQ, and export reliability fixes. Experimental live preview, custom effects and segmentation are unreleased development APIs also available in explicitly selected alpha releases. See the [release plan](Documentation/ReleasePlan.md) for release scope and verification.
 
 ### Android preview alpha
 
@@ -180,7 +180,7 @@ Choose a smaller resolution for previews and the required delivery resolution fo
 | [Person background removal](Documentation/PersonSegmentation.md) | Unreleased optional models, simulator support, GPU composition and compute limits |
 | [SwiftVideo Studio example](Example/README.md) | Shared editor with playback, undo/redo, scrubbing, and 720p/1080p export |
 
-Documentation is hosted in this GitHub repository. Select your dependency's release tag to read matching docs. `main` follows the stable library; experimental development lives on `develop`.
+Documentation is hosted in this GitHub repository. Select your dependency's release tag to read matching docs. `main` can include unreleased APIs and prerelease dependencies; stable integrations should use a published release tag.
 
 ## Tests and coverage
 

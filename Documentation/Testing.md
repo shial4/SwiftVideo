@@ -3,6 +3,14 @@
 
 [Documentation index](README.md) | [Public API reference](APIReference.md)
 
+## PR #6 merge verification
+
+The maintainer requested completing PR #6 while continuing to accept the previously measured Android color difference. The decoded-color tests retain their original 8/255 assertion and report a known issue only for the BT.709 fixture's red channel, in the observed direction and within a maximum difference of 24/255. The independent Media3 control and SwiftVideo export use the same acceptance rule. Other channels, other fixtures, larger deviations, missing frames, timing, audio, effects and cleanup remain failures. No renderer or color-conversion implementation changed.
+
+A new production-preview regression applies the raw player's unchanged overlay and gap assertions to SwiftVideo's adapter through both Surface and SurfaceView boundaries. It seeks forward to the overlay, forward into a gap, and backward to the overlay. The maintainer approved separating the three raw Media3 seek/reset failures from supported API merge gates. All six raw controls remain enabled with their original assertions under the display name "Upstream diagnostic: raw Media3 multi-sequence seeking". Only the observed missing-green-overlay assertion with no player error is recorded as an intermittent known issue for raw seek (both pipelines) and legacy reset. Initial/background frames, errors, recreation controls and release checks remain hard failures. Public-preview tests never receive this exception; player recreation remains the supported SwiftVideo strategy. Swift Testing reports upstream diagnostics and the accepted color limitation as known issues in the retained test events, rather than claiming those upstream operations passed.
+
+Candidate verification uses an isolated worktree, the existing installed toolchains and disposable API 34/35 emulators. No dependency, deployment target or persistent toolchain setting changed. The exact-commit results and CI links are recorded in [PR #6](https://github.com/shial4/SwiftVideo/pull/6). Merge requires all supported API tests and all six existing coverage gates; known diagnostic counts are reported separately. Historical failed runs below remain evidence of the original failures, not passing results.
+
 ## Focused Android preview timing fix
 
 Verified January 1, 2027, at `c7f06e17eac13a9087091612d314bb5b2efbda24`. The API 35 early-frame assertion paired a previously read transport position with pixels captured later. The preview clock also came from a 33 ms polling snapshot. The adapter now reads the live clock when called on its owning looper, and the probe publishes the capture-time position and RGB samples together. Off-looper position reads retain the existing atomic snapshot. Original color limits, the 100 ms early-frame tolerance, clip durations and deadlines are unchanged.

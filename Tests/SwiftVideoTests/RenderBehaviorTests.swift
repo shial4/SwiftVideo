@@ -13,6 +13,24 @@ import CoreGraphics
 #endif
 
 @Suite(.serialized) struct RenderBehaviorTests {
+    // The maintainer accepts the measured Android BT.709 red-channel shift.
+    // Keep the original assertion visible as a known issue only inside its
+    // observed 24/255 bound; other colors and larger regressions still fail.
+    func expectDecodedColor(before: Double, after: Double, knownBT709RedChannel: Bool,
+                            _ context: Comment, sourceLocation: SourceLocation = #_sourceLocation) {
+        #if os(Android)
+        if knownBT709RedChannel, abs(after - before) > 8, abs(after - before) <= 24,
+           (before >= 245 && after < before) || (before <= 8 && after > before) {
+            withKnownIssue("Accepted Android BT.709 color limitation; see Documentation/Testing.md",
+                           sourceLocation: sourceLocation) {
+                #expect(abs(after - before) <= 8, context, sourceLocation: sourceLocation)
+            }
+            return
+        }
+        #endif
+        #expect(abs(after - before) <= 8, context, sourceLocation: sourceLocation)
+    }
+
     @Test func repeatingBezierOpacityReachesBothRenderers() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("timing-curve-\(UUID())")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -194,8 +212,9 @@ import CoreGraphics
             // Compare decoded pixels through the same device decoder. Flat fixture
             // interiors should tolerate codec rounding, not a changed color matrix.
             for channel in 0..<3 {
-                #expect(abs(after.rgb[channel] - before.rgb[channel]) <= 8,
-                        "\(fixture) at \(start)s channel \(channel): source \(before.rgb[channel]), export \(after.rgb[channel])")
+                expectDecodedColor(before: before.rgb[channel], after: after.rgb[channel],
+                    knownBT709RedChannel: fixture == "bt709.mp4" && channel == 0,
+                    "\(fixture) at \(start)s channel \(channel): source \(before.rgb[channel]), export \(after.rgb[channel])")
             }
             try FileManager.default.removeItem(at: destination)
         }

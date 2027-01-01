@@ -178,7 +178,8 @@ extension RenderBehaviorTests {
             let before = try Media3TestSupport.frameStats(path: source.path, timeUs: timeUs)
             let after = try Media3TestSupport.frameStats(path: output.path, timeUs: timeUs)
             for channel in 10...12 {
-                #expect(abs(after[channel] - before[channel]) <= 8,
+                expectDecodedColor(before: before[channel], after: after[channel],
+                        knownBT709RedChannel: channel == 10,
                         "Reference Media3 at \(timeUs) channel \(channel - 10): source \(before[channel]), export \(after[channel]); decoder output tags \(reference.decoderOutputColorInfo()); independent surface dataspace and RGB \(decodedSurface); pre-encoder working-space samples \(samples)")
             }
         }

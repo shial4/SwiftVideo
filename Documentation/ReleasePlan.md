@@ -3,9 +3,17 @@
 
 [Documentation index](README.md) | [Tests and coverage](Testing.md)
 
-Reviewed January 1, 2027. Stable **0.0.2 is published** at `af717712951834e18d2d1266c4102fc0503743f6`. Release evidence below retains its original dates. Continue all unreleased preview and extensibility work on `develop` in one draft PR to `main`. This scope supersedes the earlier proposal to include extensibility in 0.0.2.
+Reviewed January 2, 2027. Stable **0.0.2 is published** at `af717712951834e18d2d1266c4102fc0503743f6`. Release evidence below retains its original dates. PR #6 consolidates unreleased preview and extensibility work into `main` under the merge policy below. Stable release tags remain the installation contract.
 
 At the maintainer's request, release verification uses the iOS Simulator and Android emulators. Physical-device access is not a release prerequisite. Record hardware-specific behavior as unverified and add physical-device checks when devices become available.
+
+## January 2, 2027 merge decision
+
+The maintainer requested fixing the remaining PR #6 blockers and merging, retained the accepted Android color limitation, and explicitly approved treating the three raw Media3 seek/reset failures as separately reported upstream diagnostics. SwiftVideo's supported preview uses player recreation. The new production regression exercises the raw diagnostic's exact overlay/gap assertions through that adapter on both surface paths; public API failures remain blocking.
+
+The [test contract](Testing.md#pr-6-merge-verification) keeps every raw control enabled, limits the upstream exception to the observed missing-overlay assertion with no player error, and keeps initial/background frames, recreation and cleanup as hard requirements. Color acceptance is limited to the measured BT.709 red-channel shift, with the original assertion retained as a known issue. All six coverage thresholds remain unchanged.
+
+Merge requires passing exact-commit Apple and Android CI, public preview/export checks and API 34/35 verification. This is integration of unreleased code, not stable promotion. Media3 1.12.0-rc02 remains a prerelease dependency; stable 0.1.0 still requires published stable dependencies, release-consumer verification and beta acceptance. No tag or release is created or moved by this merge. These decisions supersede earlier draft/unmerged instructions below; historical results retain their original scope.
 
 ## January 1, 2027 promotion review
 
@@ -31,16 +39,16 @@ The [focused preview timing fix](Testing.md#focused-android-preview-timing-fix) 
 | Release | Contents | Dependency and branch policy |
 | --- | --- | --- |
 | `0.0.2-beta.N` then `0.0.2` | Existing composition/export API, clip and track speed, inherited visual filters, ordered audio EQ, and reliability fixes | Preserve the exact beta.4 tag as the candidate; retain stable Media3 1.11.1 |
-| Next `0.1.0-alpha.N`, then `0.1.0-beta.N`, then `0.1.0` | Experimental composition and layer preview | Develop together on `develop`; merge only after both platform gates and stable dependency criteria pass |
-| Later release, version to be assigned | Custom visual/audio effects, motion titles, animation extensions, masks and background removal | Develop on the same `develop` branch; release only after 0.0.2 |
+| Next `0.1.0-alpha.N`, then `0.1.0-beta.N`, then `0.1.0` | Experimental composition and layer preview | Integrate after supported platform merge gates pass; stable release still requires stable dependencies |
+| Later release, version to be assigned | Custom visual/audio effects, motion titles, animation extensions, masks and background removal | Integrate with preview; publish only after the next release candidate is verified |
 
 Existing `0.1.0-alpha.*` tags remain unchanged. They are not renamed or promoted to `0.0.2`: these are different release lines. `0.0.2` is the stable installation recommendation. Preview users must explicitly select the preview prerelease.
 
 ## Development workflow
 
-Use `develop` as the sole active development branch and one draft PR to `main`. It combines stabilization, preview, effects, motion titles, masks and optional segmentation. All Media3 modules now use 1.12.0-rc02; see the [current verification](Testing.md#media3-rc2-verification). Keep known diagnostic failures visible and preserve the original test thresholds.
+PR #6 combines stabilization, preview, effects, motion titles, masks and optional segmentation. All Media3 modules use 1.12.0-rc02. Merge under the supported API and explicit upstream-diagnostic contract above. Keep known diagnostic failures visible and preserve behavioral assertions and coverage thresholds.
 
-`main` stays stable. Existing release tags, including `0.0.2-beta.4` and every alpha, are immutable. Consolidating source does not create a release, restart beta.4 observation, or make the prerelease dependency suitable for stable users. Use the beta.4 tag for stable-candidate testing and its existing CI records for historical evidence. Any future candidate changes require focused verification and a new tag, never a moved tag.
+`main` may contain unreleased development and prerelease dependencies. Stable users should select `0.0.2`. Existing release tags, including `0.0.2-beta.4` and every alpha, are immutable. Consolidating source does not create a release or make the prerelease dependency suitable for stable users. Future release candidates require their own verification and tags, never moved tags.
 
 ## Maintainer acceptance
 
@@ -135,10 +143,10 @@ Review upstream **weekly**, and again when a relevant Media3 version appears. Th
 2. For a relevant published version, update all related Media3 artifacts together on `develop`. Confirm dependency resolution and packaged native libraries before runtime testing.
 3. Run the small seeking/audio/color reproductions first, then public preview/export tests. Run the full platform gates only after the targeted results justify promotion.
 4. Keep routine fixes on `develop` without creating a release for each commit. Publish a prerelease only for an agreed testing milestone, and describe open failures explicitly.
-5. Consider `0.1.0-beta.1` once public preview behavior passes on both platforms, the API is frozen, and the dependency is at least beta. Keep it off `main` while its dependency is prerelease.
+5. Consider `0.1.0-beta.1` once public preview behavior passes on both platforms, the API is frozen, and the dependency is at least beta. A merge to `main` does not satisfy these release gates.
 6. Promote preview to stable only with stable dependencies, passing exact-commit CI and simulator/emulator checks, and at least five working days of beta use without release-blocking defects. A dependency reaching stable alone is insufficient.
 
-Raw upstream controls and accepted diagnostic limitations may eventually be reported separately from supported API gates, but that classification must have evidence and an explicit documented contract. Existing failures remain visible; the combined development PR cannot be merged simply by relabeling failed tests.
+The January 2 merge decision defines the approved upstream-diagnostic contract. Existing failures remain visible, while the equivalent supported API behavior must pass unchanged assertions. This classification does not claim an upstream fix or waive stable release gates.
 
 ## Timing and uncertainty
 
