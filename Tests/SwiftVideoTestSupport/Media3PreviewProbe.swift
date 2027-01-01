@@ -46,6 +46,7 @@ public final class Media3PreviewProbe {
     private let failure = AtomicReference<String>("")
     private let count = AtomicInteger(0)
     private let samples = AtomicIntegerArray(6)
+    private let capturedSamples = AtomicReference<[Int64]>([])
     private let videoSamples = AtomicIntegerArray(6)
     private let firstFrameTime = AtomicLong(-1)
     private var player: CompositionPlayer?
@@ -279,6 +280,16 @@ public final class Media3PreviewProbe {
         #endif
     }
 
+    /// Capture-time position in milliseconds followed by the six RGB samples.
+    /// One immutable snapshot prevents a delayed observer pairing old time with new pixels.
+    public func capturedFrame() -> [Int64] {
+        #if SKIP
+        return capturedSamples.get()
+        #else
+        return []
+        #endif
+    }
+
     /// RGB samples at the left and right quarter points of the captured frame.
     public func videoPixels() -> [Int] {
         #if SKIP
@@ -338,6 +349,8 @@ public final class Media3PreviewProbe {
             defer { image.close() }
             let plane = image.getPlanes()[0]
             let bytes = plane.getBuffer()
+            let capturedPosition = self.session?.positionMilliseconds()
+                ?? self.player?.getCurrentPosition() ?? self.positionValue.get()
             for point in 0..<2 {
                 let x = point == 0 ? 160 : 8
                 let offset = 90 * plane.getRowStride() + x * plane.getPixelStride()
@@ -351,6 +364,7 @@ public final class Media3PreviewProbe {
                     self.videoSamples.set(point * 3 + channel, Int(bytes.get(offset + channel)) & 255)
                 }
             }
+            self.capturedSamples.set([capturedPosition] + (0..<6).map { Int64(self.samples.get($0)) })
             var greenCount = 0
             var greenX = 0
             var whiteCount = 0

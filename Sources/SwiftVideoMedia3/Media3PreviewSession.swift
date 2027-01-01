@@ -139,6 +139,11 @@ public final class Media3PreviewSession {
     }
     public func positionMilliseconds() -> Int64 {
         #if SKIP
+        // The player may advance between published poll snapshots. Callers on
+        // its looper can read the live clock without crossing thread ownership.
+        if Looper.myLooper() === Looper.getMainLooper(), state.get() == 2 {
+            return currentPositionOnMain()
+        }
         return position.get()
         #else
         return 0
@@ -355,7 +360,6 @@ public final class Media3PreviewSession {
     }
     private func pollPosition() {
         guard state.get() == 2 else { return }
-        let current = wantsPlayback && !seekPending ? (player?.getCurrentPosition() ?? requestedPosition) : requestedPosition
         if !seekPending, let player, !atEnd,
            player.getPlaybackState() == Player.STATE_ENDED {
             // The clock can reach the end while GPU output is still pending.
@@ -365,9 +369,14 @@ public final class Media3PreviewSession {
             wantsPlayback = false
             player.pause()
         }
-        position.set(atEnd ? durationMilliseconds : min(durationMilliseconds, current))
+        position.set(currentPositionOnMain())
         playing.set(!seekPending && !atEnd && wantsPlayback)
         handler.postDelayed({ self.pollPosition() }, Int64(33))
+    }
+    private func currentPositionOnMain() -> Int64 {
+        if atEnd { return durationMilliseconds }
+        let current = wantsPlayback && !seekPending ? (player?.getCurrentPosition() ?? requestedPosition) : requestedPosition
+        return min(durationMilliseconds, current)
     }
     private func pcmBoundaries(positionUs: Int64) -> [String: [Int64]] {
         guard let clips = plan?.getJSONArray("clips") else { return [:] }

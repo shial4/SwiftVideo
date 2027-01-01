@@ -136,8 +136,14 @@ extension RenderBehaviorTests {
             sourceStartMilliseconds: 250, durationMilliseconds: durationMilliseconds)
     }
 
+    @Test func delayedPreviewObservationKeepsFrameAndClockTogether() async throws {
+        try await verifyContinuousVideoPreview(startMilliseconds: 1000,
+            sourceStartMilliseconds: 250, durationMilliseconds: 500, observationDelayMilliseconds: 150)
+    }
+
     private func verifyContinuousVideoPreview(startMilliseconds: Int64, sourceStartMilliseconds: Int64,
-                                               durationMilliseconds: Int64) async throws {
+                                               durationMilliseconds: Int64,
+                                               observationDelayMilliseconds: Int = 0) async throws {
         let video = URL(fileURLWithPath: try Media3TestSupport.copyFixture(name: "red.mp4"))
         defer { try? FileManager.default.removeItem(at: video) }
         let duration = try VideoTime(value: durationMilliseconds, timescale: 1000)
@@ -159,10 +165,13 @@ extension RenderBehaviorTests {
         while ContinuousClock.now < deadline {
             try #require(probe.status() >= 0, "Continuous preview failed: \(probe.failureMessage())")
             let position = probe.positionMilliseconds()
-            let pixels = probe.pixels()
-            if probe.frameCount() > 0, pixels.count == 6, pixels[0] > 210, pixels[2] < 40 {
+            if observationDelayMilliseconds > 0 {
+                try await Task.sleep(for: .milliseconds(observationDelayMilliseconds))
+            }
+            let frame = probe.capturedFrame()
+            if frame.count == 7, frame[1] > 210, frame[3] < 40 {
                 sawVideo = true
-                sawEarlyVideo = sawEarlyVideo || position + 100 < startMilliseconds
+                sawEarlyVideo = sawEarlyVideo || frame[0] + 100 < startMilliseconds
             }
             if position >= startMilliseconds + durationMilliseconds && !probe.isPlaying() { break }
             try await Task.sleep(for: .milliseconds(10))
