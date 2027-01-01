@@ -11,7 +11,9 @@ import SwiftVideoTestSupport
 import AVFoundation
 #endif
 
-@Suite(.serialized) struct AudioEffectRenderTests {
+// Share the rendering suite's serialization: separate serialized suites still
+// run concurrently and can exhaust emulator codecs during unrelated exports.
+extension RenderBehaviorTests {
     @Test(arguments: [PlaybackRate.half, .double])
     func customGainAndEQRunAfterSpeedOnEncodedAudio(rate: PlaybackRate) async throws {
         let folder = try folder()

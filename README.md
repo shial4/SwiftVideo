@@ -86,7 +86,7 @@ let package = Package(
 
 Then `import SwiftVideo`. For an existing package, merge these dependency entries into its manifest. Android applications also need the Skip setup below.
 
-The latest stable release is [0.0.2](https://github.com/shial4/SwiftVideo/releases/tag/0.0.2), including clip and track speed, inherited filters, ordered audio EQ, and export reliability fixes. Experimental live preview, custom effects and segmentation are unreleased development APIs also available in explicitly selected alpha releases. See the [release plan](Documentation/ReleasePlan.md) for release scope and verification.
+The latest stable release is [0.0.2](https://github.com/shial4/SwiftVideo/releases/tag/0.0.2), including clip and track speed, inherited filters, ordered audio EQ, and export reliability fixes. Experimental live preview, custom effects and segmentation are not included in stable 0.0.2. Preview alpha tags expose only the APIs included at their tagged commits. See the [release plan](Documentation/ReleasePlan.md) for release scope and verification.
 
 ### Android preview alpha
 

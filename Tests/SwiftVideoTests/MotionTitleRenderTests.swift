@@ -12,7 +12,9 @@ import AVFoundation
 import CoreGraphics
 #endif
 
-@Suite(.serialized) struct MotionTitleRenderTests {
+// Share the rendering suite's serialization: separate serialized suites still
+// run concurrently and can exhaust emulator codecs during unrelated exports.
+extension RenderBehaviorTests {
     private func time(_ tenths: Int64) throws -> VideoTime { try VideoTime(value: tenths, timescale: 10) }
 
     @Test(arguments: ["ONE TWO", "fi", "e\u{301}👩🏽‍💻"])
