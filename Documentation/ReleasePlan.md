@@ -3,9 +3,26 @@
 
 [Documentation index](README.md) | [Tests and coverage](Testing.md)
 
-Reviewed November 22, 2026. Stable **0.0.2 is published** at `af717712951834e18d2d1266c4102fc0503743f6`. Release evidence below retains its original dates. Continue all unreleased preview and extensibility work on `develop` in one draft PR to `main`. This scope supersedes the earlier proposal to include extensibility in 0.0.2.
+Reviewed January 1, 2027. Stable **0.0.2 is published** at `af717712951834e18d2d1266c4102fc0503743f6`. Release evidence below retains its original dates. Continue all unreleased preview and extensibility work on `develop` in one draft PR to `main`. This scope supersedes the earlier proposal to include extensibility in 0.0.2.
 
 At the maintainer's request, release verification uses the iOS Simulator and Android emulators. Physical-device access is not a release prerequisite. Record hardware-specific behavior as unverified and add physical-device checks when devices become available.
+
+## January 1, 2027 promotion review
+
+[PR #6](https://github.com/shial4/SwiftVideo/pull/6) now aligns all six direct Media3 declarations to `1.12.0-rc02` at `e4a40fd9d945554ba2561db2ceb2eb4050c2cb5f`. The resolved Android graph contains 11 Media3 artifacts at that version. [Current verification](Testing.md#media3-rc2-verification) records the new platform checks and remaining failures. No existing tag is moved and no new release is published.
+
+| Published versions | Promotion decision |
+| --- | --- |
+| `0.0.2-beta.1` through `0.0.2-beta.3` | Superseded by fixes in later betas; do not promote these commits. |
+| `0.0.2-beta.4` | Its verified implementation has already been promoted to stable `0.0.2`. Preserve both tags. |
+| `0.1.0-alpha.1` through `0.1.0-alpha.7` | Keep as prereleases. Their release records retain failed or incomplete Android gates and prerelease Media3 dependencies. |
+| Current `develop` candidate | Not eligible for beta or stable promotion while Android runtime assertions fail. Stable promotion also requires published stable dependencies and the remaining release gates below. |
+
+The [official Media3 index](https://developer.android.com/jetpack/androidx/releases/media3) and [Google's Maven metadata](https://dl.google.com/dl/android/maven2/androidx/media3/media3-transformer/maven-metadata.xml) list `1.11.2` as stable and `1.12.0-rc02` as the latest 1.12 candidate. No `1.12.0` stable artifact is published. Inspection of the actual 1.11.2 AARs confirms that the preview builder API exists, but `media3-effect` does not package the required native helpers. RC2 packages `libmedia3EffectJNI.so` for all four Android ABIs. Using unpublished or locally patched libraries would not satisfy the dependency gate.
+
+[Media3 #2439](https://github.com/androidx/media/issues/2439) was closed on December 18 with guidance to use `DefaultGlFrameProcessor`. That issue comment is not evidence of a published stable 1.12 artifact or of our assertions passing. RC2 still reproduces missing overlays in the raw frame-processor seek control. Keep the verified recreation strategy in the public preview adapter.
+
+After runtime fixes, the next preview milestone may be `0.1.0-beta.1`, with exact-commit platform and consumer verification. Stable `0.1.0` still requires stable dependencies and at least five working days of documented beta use without release-blocking defects. No 0.1.0 beta has yet been published; elapsed time since an alpha is not beta acceptance.
 
 ## Release scope
 
@@ -19,7 +36,7 @@ Existing `0.1.0-alpha.*` tags remain unchanged. They are not renamed or promoted
 
 ## Development workflow
 
-Use `develop` as the sole active development branch and one draft PR to `main`. It combines stabilization, preview, effects, motion titles, masks and optional segmentation. All Media3 modules on this branch use 1.12.0-alpha02. Keep known diagnostic failures visible and preserve the original test thresholds.
+Use `develop` as the sole active development branch and one draft PR to `main`. It combines stabilization, preview, effects, motion titles, masks and optional segmentation. All Media3 modules now use 1.12.0-rc02; see the [current verification](Testing.md#media3-rc2-verification). Keep known diagnostic failures visible and preserve the original test thresholds.
 
 `main` stays stable. Existing release tags, including `0.0.2-beta.4` and every alpha, are immutable. Consolidating source does not create a release, restart beta.4 observation, or make the prerelease dependency suitable for stable users. Use the beta.4 tag for stable-candidate testing and its existing CI records for historical evidence. Any future candidate changes require focused verification and a new tag, never a moved tag.
 
@@ -56,7 +73,7 @@ Before consolidation, [PR #1](https://github.com/shial4/SwiftVideo/pull/1) at `f
 
 On November 22, stable `main` at `af71771` was merged into `develop`, resolving the workflow and release-document conflicts introduced by the 0.0.2 promotion. The development Android workflow and all six coverage thresholds remain unchanged. Custom visual/audio effects and motion titles now use the shared export callbacks in Android composition preview; Apple and Android layer snapshots accept the same visual registry and sample effects at the requested project time. See the [current verification](Testing.md#preview-and-effects-integration).
 
-At final code commit `951297b`, [Apple CI](https://github.com/shial4/SwiftVideo/actions/runs/44997621619) passed. [Android CI](https://github.com/shial4/SwiftVideo/actions/runs/44997621533) passed both builds and 71 native core tests, then completed all 138 app tests with the same seven hosted diagnostic assertions as the preceding `37764d6` run. The new preview/effect tests passed. Merge blockers remain the failed Android runtime gate, its skipped hosted coverage gate, and the prerelease Media3 dependency. Local API 35 runs also retained codec and playback-deadline failures; those did not recur in hosted API 34, but remain a verification risk requiring a focused check before a release candidate. Keep PR #6 draft and unmerged.
+At the November 22 final code commit `951297b`, [Apple CI](https://github.com/shial4/SwiftVideo/actions/runs/44997621619) passed. [Android CI](https://github.com/shial4/SwiftVideo/actions/runs/44997621533) passed both builds and 71 native core tests, then completed all 138 app tests with the same seven hosted diagnostic assertions as the preceding `37764d6` run. The new preview/effect tests passed. Merge blockers remain the failed Android runtime gate, its skipped hosted coverage gate, and the prerelease Media3 dependency. Local API 35 runs also retained codec and playback-deadline failures; those did not recur in hosted API 34, but remain a verification risk requiring a focused check before a release candidate. Keep PR #6 draft and unmerged.
 
 ## Release gates
 
@@ -85,9 +102,9 @@ After merging, rerun required checks if the merge produced a new SHA. Tag only a
 
 | Finding | What is established | Next action and release impact |
 | --- | --- | --- |
-| Preview dependency | The alpha uses Media3 1.12.0-alpha02. The attempted 1.11.1 preview path lacks the required builder/packaged native support | Keep the combined development PR draft. Test each relevant upstream candidate, then require stable, published dependencies before merging preview into `main`. Does not itself block the stable export branch |
+| Preview dependency | The current development candidate uses Media3 1.12.0-rc02. Published stable 1.11.2 exposes the preview factory but does not package its required native helpers | Keep the combined development PR draft. Require stable, published dependencies and passing runtime checks before merging preview into `main`. Does not itself block the stable export branch |
 | Paused seeking across gaps | Raw player variants can fail to display the expected overlay. Our recreate/coalesce adapter passed production-path tests on API 34, but broader evidence is incomplete | Reproduce both the public SwiftVideo path and raw control on API 34/35 emulators. Add phone coverage when available. Missing/stale frames in the supported public path remain blocking |
-| Audio and timing | Published 0.0.2 contains beta.4's verified fractional PCM fix. Hosted preview audio checks pass, including custom-effect seeks; November 22 local API 35 codec and timing failures remain recorded | Complete focused API 35 verification before the next preview release candidate. Passing API 34 tests do not resolve the local failures; retain the seeking and dependency gates |
+| Audio and timing | Current RC2 suites on API 34/35 complete without codec, export-watchdog or audio/playback-deadline failures. API 35 still fails the initial-gap visibility assertion; earlier attempts remain recorded | Fix and verify the observed early frame before a release candidate. Do not treat one complete run as proof that earlier intermittent failures are resolved; retain the seeking and dependency gates |
 | BT.709 color on both release lines | The preview diagnostic found a shift before SwiftVideo effects. Stable candidate `7947b27` with Media3 1.11.1 also changed synthetic red from 255 to 231 on an API 34 arm64 emulator; an independent Apple decode confirmed a difference in the exported file | Accepted as a documented limitation for 0.0.2 on November 9. Retain the measurements and scope in release notes. Physical-device comparison is optional follow-up. Do not describe human visibility, hardware scope or an upstream fix as established |
 
 The maintainer's decision, "Ship with color limitation", accepts the measured SDR color-conversion difference for 0.0.2. The reviewed evidence includes synthetic BT.709 patches and the bundled coastal example exported as H.264/AAC at 1280x720 on iOS 27.0 Simulator and Android API 34/35 arm64 emulators. The coastal example includes title/image overlays and captioned picture-in-picture. Its source is AI-generated artwork animated into video, not captured camera footage; this is a bounded sample, not comprehensive footage validation.
@@ -102,7 +119,7 @@ Upstream work to watch (status checked November 22, 2026):
 
 No exact upstream ticket has been identified for the observed color conversion. Prepare a minimal reproduction with codec, device, input color metadata and raw output measurements before deciding where to report it. Do not wait for an unrelated issue to close as evidence of a fix.
 
-The November 13 [beta01 candidate check](Testing.md#pr-6-hosted-ci-review) compiled and completed the full Android app suite, retaining four color and two raw seek/reset assertions. Its one passing frame-processor seek control does not resolve the historical intermittent failure. Keep alpha02 on `develop` for now; beta01 did not clear either the runtime or stable dependency gate. All original assertions remain enabled.
+The November 13 [beta01 candidate check](Testing.md#pr-6-hosted-ci-review) compiled and completed the full Android app suite, retaining four color and two raw seek/reset assertions. Its one passing frame-processor seek control does not resolve the historical intermittent failure. The January 1 [RC2 verification](Testing.md#media3-rc2-verification) supersedes that dependency selection for development; neither candidate clears the runtime or stable dependency gate. All original assertions remain enabled.
 
 ## Monitoring and promotion
 

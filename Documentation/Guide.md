@@ -10,8 +10,10 @@ Swift application without adding UI dependencies to the composition engine.
 
 Requires Swift 6.3 or later, iOS 17 or macOS 14, and a matching Swift Android SDK
 for Android builds. Android applications use Skip Fuse with an initialized Skip
-Android context. The alpha uses Media3 1.12.0-alpha02 for the Android media backend
-and requires compile/target SDK 37. Minimum Android API 28 is unchanged.
+Android context. This development checkout uses Media3 1.12.0-rc02 for the
+Android media backend and requires compile/target SDK 37. See the
+[current verification](Testing.md#media3-rc2-verification); this remains a
+prerelease dependency. Minimum Android API 28 is unchanged.
 
 ## Use from a Swift package
 

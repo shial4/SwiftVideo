@@ -3,6 +3,28 @@
 
 [Documentation index](README.md) | [Public API reference](APIReference.md)
 
+## Media3 RC2 verification
+
+Reviewed January 1, 2027, at `e4a40fd9d945554ba2561db2ceb2eb4050c2cb5f`. All six direct Media3 declarations and all 11 resolved Media3 artifacts use `1.12.0-rc02`. This is a development update, not a release candidate that passed its gates. No production renderer change or test-assertion relaxation was adopted.
+
+| Local check | Observed result | Measured coverage |
+| --- | --- | --- |
+| macOS library | 121 tests in 18 suites passed | Real exports and core behavior |
+| iOS 27.0 Simulator, iPhone 18 Pro | 120 tests in 18 suites passed | Core 2,379/2,460 (96.71%); segmentation 137/168 (81.55%) |
+| Editor and example | Six editor-model tests and both platform example builds passed | No UI coverage claim |
+| Android API 34 arm64 | 71 native core tests passed; all 138 app tests completed in 215.512 seconds with seven issues | Core 1,659/1,757 (94.42%); native segmentation 37/41 (90.24%); Media3 1,864/2,090 (89.19%); segmentation bridge 161/179 (89.94%) |
+| Android API 35 arm64 | 71 native core tests passed; all 138 app tests completed in 421.115 seconds with eight issues | Core 1,659/1,757 (94.42%); native segmentation 37/41 (90.24%); Media3 1,863/2,090 (89.14%); segmentation bridge 161/179 (89.94%) |
+
+Both APIs retained four BT.709 color assertions: source/export red-channel values of 253/230 and 0/18 in both the independent Media3 control and SwiftVideo export. Both also retained three missing-overlay assertions in raw player seek without the frame processor, seek with it, and reset without it. Recreation controls and the registered public preview effects/motion/audio-seek test passed. API 35 additionally failed the initial-gap visibility assertion: the test observed video before its timeline start with a 1,000 ms timeline offset and 250 ms source trim. No codec, export-watchdog or audio/playback-deadline failure occurred in these complete runs. The early-frame failure remains unresolved; the prior API 35 failures below remain recorded.
+
+[Apple CI](https://github.com/shial4/SwiftVideo/actions/runs/53139203227) passed at the same code commit: 121 macOS tests, 120 iOS tests, six editor tests, the iOS example build, 96.75% core coverage and 81.55% segmentation coverage. [Android CI](https://github.com/shial4/SwiftVideo/actions/runs/53139203230) passed the test build and all 71 native core tests. Hosted API 34 x86_64 instrumentation completed all 138 tests in 430.254 seconds with six issues: four color assertions and raw seek/reset missing overlays without the frame processor. Frame-processor seek and the initial-gap visibility test passed in that run, but their local failures remain unresolved. Public preview effects/motion/audio-seek checks passed in 3.915 seconds. Hosted Android coverage was skipped after instrumentation failed. The Android example build also passed.
+
+All six local coverage thresholds were met. Profiles from failed Android instrumentation are diagnostic measurements, not a passing runtime gate. The API 34 and API 35 runs used the same APK, SHA-256 `04031f2e292b01d640fcaaf03b9a790c1b826c7a6e99b23ebb500c502497e51d`, with no competing local builds. Local tools were Xcode 27.2 (27B52), Apple Swift 6.4.2, Skip 1.9.19, Swift Android 6.4.0 with NDK r30, Gradle 9.8.2, JDK 27.0.1.0.2 and Android Emulator 37.3.10. Disposable API 34/35 arm64 emulators used SwiftShader, 720x1280, two cores and 4 GB RAM. Existing installed tools were reused. Local native builds needed a process-scoped wrapper to pass `--build-system native`; hosted Android builds retained Swift Android 6.3.2 and NDK r27d from the committed setup.
+
+A separate API 34 experiment selected `DefaultGlFrameProcessor` in the independent reference export. Its default-pipeline control retained both color assertions. The new-pipeline comparison failed with a frame-processing error before output color could be assessed; the full experimental suite completed in 280.828 seconds with eight issues. This does not establish a color fix or identify the deeper processing failure. The temporary probe edits were reverted, and the experiment's APK and logs are separate from the unchanged candidate evidence.
+
+Logs, test events, exact commands, dependency metadata, APK hashes and coverage reports are retained locally under ignored `.build-coverage/media3-rc02/`; hosted artifacts remain with the linked runs. Historical attempts below remain recorded. Header and documentation checks passed. PR #6 stays draft and unmerged: Android runtime must pass, hosted coverage must execute successfully, and stable promotion requires compatible published stable dependencies and the remaining [release gates](ReleasePlan.md#release-gates).
+
 ## Preview and effects integration
 
 On November 22, 2026, `develop` merged published stable `main` at `af71771` and added registry-backed composition/layer previews in `dca4f62`. Custom visual effects and motion titles use the export implementations and preserve their authored clocks after trim, split and seek. Android custom audio clears DSP history on seek and finishes processors after player release. Stable 0.0.2 and its tag are unchanged.
@@ -107,7 +129,7 @@ The original 0.0.1 manual editor checks covered macOS, iOS Simulator, and Androi
 
 At `fb8b612`, [Apple CI](https://github.com/shial4/SwiftVideo/actions/runs/42685774218) passed 56 macOS and 56 iOS tests and six editor tests. [Android CI](https://github.com/shial4/SwiftVideo/actions/runs/42685774348) passed compilation, the example build and 40 native core tests. Instrumentation completed 75 tests with six assertions: four BT.709 color checks and two missing-overlay checks in raw CompositionPlayer seek/reset controls. The supported recreation path and all audio checks passed. This is not a passing Android release gate; CI coverage processing was skipped after instrumentation failed. The same six assertions occurred locally on API 35.
 
-The development branch retains Media3 1.12.0-alpha02 because 1.11.1 lacks the required preview builder and a published native helper artifact. Stable adoption requires compatible stable dependencies and passing platform gates. Existing diagnostic thresholds remain unchanged; see the [release plan](ReleasePlan.md#known-limitations-and-preview-blockers).
+This historical preview baseline used Media3 1.12.0-alpha02 because 1.11.1 lacks the required preview builder and a published native helper artifact. Stable adoption requires compatible stable dependencies and passing platform gates. Existing diagnostic thresholds remain unchanged; see the [release plan](ReleasePlan.md#known-limitations-and-preview-blockers).
 
 ## What the tests verify
 
