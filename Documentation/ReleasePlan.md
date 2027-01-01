@@ -24,6 +24,8 @@ The [official Media3 index](https://developer.android.com/jetpack/androidx/relea
 
 After runtime fixes, the next preview milestone may be `0.1.0-beta.1`, with exact-commit platform and consumer verification. Stable `0.1.0` still requires stable dependencies and at least five working days of documented beta use without release-blocking defects. No 0.1.0 beta has yet been published; elapsed time since an alpha is not beta acceptance.
 
+The [focused preview timing fix](Testing.md#focused-android-preview-timing-fix) at `c7f06e17eac13a9087091612d314bb5b2efbda24` resolves the API 35 observation race without changing assertions. Affected macOS and iOS suites pass, and supported preview checks pass on API 34/35. Both Android focused runs still retain four color and three raw seek/reset assertions, so merge and promotion remain blocked. No full CI or coverage rerun is claimed for this follow-up.
+
 ## Release scope
 
 | Release | Contents | Dependency and branch policy |
